@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AUTOMATE.SOLO — Digital Automation Architect</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,700;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --acid: #CAFF00;
+    --acid2: #00FFB2;
+    --hot: #FF2D6B;
+    --void: #080810;
+    --void2: #0D0D1A;
+    --glass: rgba(255,255,255,0.04);
+    --glass2: rgba(202,255,0,0.08);
+    --mono: 'Space Mono', monospace;
+    --display: 'Bebas Neue', sans-serif;
+    --body: 'DM Sans', sans-serif;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--void);
+    color: #fff;
+    font-family: var(--body);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  #cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    background: var(--acid);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: transform 0.1s, width 0.3s, height 0.3s, background 0.3s;
+    mix-blend-mode: difference;
+  }
+  #cursor-ring {
+    position: fixed;
+    width: 40px; height: 40px;
+    border: 1px solid var(--acid);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: transform 0.15s ease-out, width 0.3s, height 0.3s, opacity 0.3s;
+    opacity: 0.5;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  /* NAVIGATION */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 500;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem 3rem;
+    border-bottom: 1px solid rgba(202,255,0,0.1);
+    backdrop-filter: blur(20px);
+    background: rgba(8,8,16,0.8);
+  }
+  .nav-logo {
+    font-family: var(--display);
+    font-size: 1.8rem;
+    letter-spacing: 4px;
+    color: var(--acid);
+  }
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+  .nav-links a {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    color: rgba(255,255,255,0.5);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color 0.3s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; left: 0;
+    width: 0; height: 1px;
+    background: var(--acid);
+    transition: width 0.3s;
+  }
+  .nav-links a:hover { color: var(--acid); }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-cta {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    padding: 0.6rem 1.5rem;
+    border: 1px solid var(--acid);
+    color: var(--acid);
+    background: transparent;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: background 0.3s, color 0.3s;
+  }
+  .nav-cta:hover { background: var(--acid); color: var(--void); }
+
+  /* HERO SECTION */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    padding: 8rem 3rem 4rem;
+  }
+
+  .hero-grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(202,255,0,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(202,255,0,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridDrift 20s linear infinite;
+  }
+  @keyframes gridDrift {
+    0% { transform: translate(0,0); }
+    100% { transform: translate(60px,60px); }
+  }
+
+  .hero-orb1 {
+    position: absolute;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(202,255,0,0.15) 0%, transparent 70%);
+    top: -200px; right: -100px;
+    animation: orbPulse 6s ease-in-out infinite;
+  }
+  .hero-orb2 {
+    position: absolute;
+    width: 400px; height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,45,107,0.12) 0%, transparent 70%);
+    bottom: -100px; left: 20%;
+    animation: orbPulse 8s ease-in-out infinite reverse;
+  }
+  @keyframes orbPulse {
+    0%, 100% { transform: scale(1) translate(0,0); }
+    50% { transform: scale(1.1) translate(20px,-20px); }
+  }
+
+  .hero-tag {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 4px;
+    color: var(--acid);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.3s forwards;
+  }
+  .hero-tag::before {
+    content: '';
+    width: 40px; height: 1px;
+    background: var(--acid);
+  }
+
+  .hero-headline {
+    font-family: var(--display);
+    font-size: clamp(5rem, 14vw, 13rem);
+    line-height: 0.9;
+    letter-spacing: -2px;
+    margin-bottom: 0.5rem;
+    position: relative;
+    opacity: 0;
+    animation: fadeUp 1s 0.5s forwards;
+  }
+  .hero-headline .line2 {
+    display: block;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(202,255,0,0.4);
+  }
+  .hero-headline .accent { color: var(--acid); }
+
+  .hero-sub {
+    font-size: 1.1rem;
+    color: rgba(255,255,255,0.5);
+    max-width: 500px;
+    line-height: 1.8;
+    margin-top: 2rem;
+    font-weight: 300;
+    opacity: 0;
+    animation: fadeUp 1s 0.8s forwards;
+  }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 3rem; left: 3rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    opacity: 0;
+    animation: fadeUp 1s 1.2s forwards;
+  }
+  .hero-scroll span {
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    letter-spacing: 3px;
+    color: rgba(255,255,255,0.3);
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+  }
+  .scroll-line {
+    width: 1px; height: 60px;
+    background: linear-gradient(transparent, var(--acid));
+    animation: scrollLine 2s ease-in-out infinite;
+  }
+  @keyframes scrollLine {
+    0% { opacity: 0; transform: scaleY(0); transform-origin: top; }
+    50% { opacity: 1; transform: scaleY(1); }
+    100% { opacity: 0; transform: scaleY(0); transform-origin: bottom; }
+  }
+
+  .hero-counter {
+    position: absolute;
+    right: 3rem;
+    bottom: 3rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2rem;
+  }
+  .counter-item {
+    text-align: right;
+    opacity: 0;
+    animation: fadeUp 1s forwards;
+  }
+  .counter-item:nth-child(1) { animation-delay: 1s; }
+  .counter-item:nth-child(2) { animation-delay: 1.2s; }
+  .counter-item:nth-child(3) { animation-delay: 1.4s; }
+  .counter-num {
+    font-family: var(--display);
+    font-size: 3rem;
+    color: var(--acid);
+    line-height: 1;
+  }
+  .counter-label {
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    letter-spacing: 2px;
+    color: rgba(255,255,255,0.3);
+    text-transform: uppercase;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* MARQUEE */
+  .marquee-section {
+    border-top: 1px solid rgba(255,255,255,0.06);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    padding: 1rem 0;
+    overflow: hidden;
+    background: var(--void2);
+    position: relative;
+  }
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee 20s linear infinite;
+  }
+  .marquee-item {
+    padding: 0 3rem;
+    font-family: var(--display);
+    font-size: 1.2rem;
+    letter-spacing: 4px;
+    color: rgba(255,255,255,0.2);
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    white-space: nowrap;
+  }
+  .marquee-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--acid);
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* SECTION WRAPPER */
+  section { padding: 8rem 3rem; }
+  .section-label {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 4px;
+    color: var(--acid);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .section-label::before {
+    content: '';
+    width: 30px; height: 1px;
+    background: var(--acid);
+  }
+
+  /* SERVICES / WHAT I BUILD */
+  #services {
+    background: var(--void2);
+    position: relative;
+    overflow: hidden;
+  }
+  #services::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--acid), transparent);
+  }
+
+  .services-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 5rem;
+  }
+  .services-title {
+    font-family: var(--display);
+    font-size: clamp(3rem, 6vw, 5.5rem);
+    line-height: 1;
+    letter-spacing: 2px;
+  }
+  .services-desc {
+    max-width: 300px;
+    font-size: 0.95rem;
+    color: rgba(255,255,255,0.45);
+    line-height: 1.8;
+    font-weight: 300;
+  }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .service-card {
+    padding: 3rem 2.5rem;
+    border-right: 1px solid rgba(255,255,255,0.06);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    position: relative;
+    overflow: hidden;
+    transition: background 0.4s;
+  }
+  .service-card:hover { background: var(--glass); }
+  .service-card::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 0; height: 2px;
+    background: var(--acid);
+    transition: width 0.5s ease;
+  }
+  .service-card:hover::before { width: 100%; }
+  .service-num {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--acid);
+    letter-spacing: 2px;
+    margin-bottom: 2rem;
+  }
+  .service-icon {
+    font-size: 2.5rem;
+    margin-bottom: 1.5rem;
+    display: block;
+    transition: transform 0.3s;
+  }
+  .service-card:hover .service-icon { transform: scale(1.2) rotate(5deg); }
+  .service-name {
+    font-family: var(--display);
+    font-size: 2rem;
+    letter-spacing: 2px;
+    margin-bottom: 1rem;
+  }
+  .service-desc {
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.45);
+    line-height: 1.8;
+    font-weight: 300;
+  }
+  .service-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 2rem;
+  }
+  .tag {
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    letter-spacing: 1px;
+    padding: 4px 10px;
+    border: 1px solid rgba(202,255,0,0.2);
+    color: rgba(202,255,0,0.6);
+  }
+
+  /* PROCESS */
+  #process {
+    position: relative;
+    overflow: hidden;
+  }
+  .process-title {
+    font-family: var(--display);
+    font-size: clamp(3rem, 6vw, 5.5rem);
+    letter-spacing: 2px;
+    margin-bottom: 6rem;
+  }
+  .process-steps {
+    position: relative;
+  }
+  .process-step {
+    display: grid;
+    grid-template-columns: 80px 1fr 1fr;
+    gap: 3rem;
+    align-items: start;
+    padding: 3rem 0;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    position: relative;
+  }
+  .process-step:last-child { border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .step-num {
+    font-family: var(--display);
+    font-size: 5rem;
+    color: rgba(202,255,0,0.15);
+    line-height: 1;
+    letter-spacing: 2px;
+    transition: color 0.3s;
+  }
+  .process-step:hover .step-num { color: var(--acid); }
+  .step-name {
+    font-family: var(--display);
+    font-size: 2.5rem;
+    letter-spacing: 2px;
+    padding-top: 1rem;
+  }
+  .step-desc {
+    font-size: 0.95rem;
+    color: rgba(255,255,255,0.45);
+    line-height: 1.9;
+    font-weight: 300;
+    padding-top: 1.2rem;
+  }
+
+  /* WORK/PROJECTS */
+  #work {
+    background: var(--void2);
+    position: relative;
+  }
+  .work-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 5rem;
+  }
+  .work-title {
+    font-family: var(--display);
+    font-size: clamp(3rem, 6vw, 5.5rem);
+    letter-spacing: 2px;
+  }
+  .work-view-all {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    color: var(--acid);
+    text-decoration: none;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--acid);
+    padding-bottom: 4px;
+  }
+
+  .projects-list { display: flex; flex-direction: column; gap: 0; }
+  .project-item {
+    display: grid;
+    grid-template-columns: 80px 1fr auto auto;
+    gap: 2rem;
+    align-items: center;
+    padding: 2.5rem 0;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    text-decoration: none;
+    color: inherit;
+    position: relative;
+    overflow: hidden;
+    transition: padding-left 0.4s;
+  }
+  .project-item:last-child { border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .project-item:hover { padding-left: 1.5rem; }
+  .project-item::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 2px;
+    background: var(--acid);
+    transform: scaleY(0);
+    transition: transform 0.4s;
+    transform-origin: bottom;
+  }
+  .project-item:hover::before { transform: scaleY(1); }
+  .proj-num {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: rgba(255,255,255,0.2);
+    letter-spacing: 2px;
+  }
+  .proj-name {
+    font-family: var(--display);
+    font-size: 2.2rem;
+    letter-spacing: 2px;
+  }
+  .proj-type {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    color: var(--acid);
+    text-transform: uppercase;
+  }
+  .proj-arrow {
+    font-size: 1.5rem;
+    color: rgba(255,255,255,0.2);
+    transition: color 0.3s, transform 0.3s;
+  }
+  .project-item:hover .proj-arrow { color: var(--acid); transform: translate(5px,-5px); }
+
+  /* TECH STACK */
+  #stack {
+    position: relative;
+    overflow: hidden;
+  }
+  .stack-title {
+    font-family: var(--display);
+    font-size: clamp(3rem, 6vw, 5.5rem);
+    letter-spacing: 2px;
+    margin-bottom: 5rem;
+  }
+  .stack-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: rgba(255,255,255,0.06);
+  }
+  .stack-item {
+    background: var(--void);
+    padding: 2.5rem 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    transition: background 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .stack-item::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 0;
+    background: var(--glass2);
+    transition: height 0.4s;
+  }
+  .stack-item:hover { background: var(--void2); }
+  .stack-item:hover::after { height: 100%; }
+  .stack-emoji { font-size: 2rem; position: relative; z-index: 1; }
+  .stack-name {
+    font-family: var(--display);
+    font-size: 1.4rem;
+    letter-spacing: 2px;
+    position: relative;
+    z-index: 1;
+  }
+  .stack-cat {
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    letter-spacing: 2px;
+    color: rgba(202,255,0,0.5);
+    text-transform: uppercase;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* TESTIMONIALS */
+  #testimonials {
+    background: var(--void2);
+    position: relative;
+    overflow: hidden;
+  }
+  #testimonials::after {
+    content: '"';
+    position: absolute;
+    right: 2rem;
+    top: 3rem;
+    font-family: var(--display);
+    font-size: 30rem;
+    color: rgba(202,255,0,0.03);
+    line-height: 1;
+    pointer-events: none;
+  }
+  .testimonials-title {
+    font-family: var(--display);
+    font-size: clamp(3rem, 6vw, 5.5rem);
+    letter-spacing: 2px;
+    margin-bottom: 5rem;
+  }
+  .testimonials-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2px;
+    background: rgba(255,255,255,0.04);
+  }
+  .testimonial {
+    background: var(--void2);
+    padding: 3rem;
+    position: relative;
+  }
+  .testimonial-quote {
+    font-size: 1.05rem;
+    line-height: 1.9;
+    color: rgba(255,255,255,0.7);
+    font-weight: 300;
+    margin-bottom: 2rem;
+    font-style: italic;
+  }
+  .testimonial-author {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .author-avatar {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    border: 1px solid rgba(202,255,0,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--acid);
+    background: var(--glass2);
+  }
+  .author-name {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 1px;
+    color: var(--acid);
+  }
+  .author-role {
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    letter-spacing: 1px;
+    color: rgba(255,255,255,0.3);
+    margin-top: 2px;
+  }
+
+  /* CONTACT */
+  #contact {
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+    padding: 10rem 3rem;
+  }
+  .contact-bg {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, rgba(202,255,0,0.07) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .contact-label {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 4px;
+    color: rgba(202,255,0,0.6);
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+    justify-content: center;
+  }
+  .contact-title {
+    font-family: var(--display);
+    font-size: clamp(4rem, 10vw, 9rem);
+    letter-spacing: 2px;
+    line-height: 1;
+    margin-bottom: 1rem;
+  }
+  .contact-title .outline {
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(255,255,255,0.3);
+  }
+  .contact-sub {
+    font-size: 1rem;
+    color: rgba(255,255,255,0.4);
+    max-width: 400px;
+    margin: 0 auto 3rem;
+    line-height: 1.8;
+    font-weight: 300;
+  }
+  .contact-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 1.2rem 3rem;
+    background: var(--acid);
+    color: var(--void);
+    text-decoration: none;
+    font-weight: 700;
+    transition: background 0.3s, transform 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .contact-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--acid2);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.4s;
+  }
+  .contact-btn span { position: relative; z-index: 1; }
+  .contact-btn:hover::before { transform: scaleX(1); transform-origin: left; }
+  .contact-btn:hover { transform: translateY(-3px); }
+  .contact-email {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.25);
+    margin-top: 2rem;
+    letter-spacing: 2px;
+  }
+
+  /* FOOTER */
+  footer {
+    background: var(--void2);
+    border-top: 1px solid rgba(255,255,255,0.06);
+    padding: 2rem 3rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .footer-logo {
+    font-family: var(--display);
+    font-size: 1.2rem;
+    letter-spacing: 4px;
+    color: rgba(202,255,0,0.5);
+  }
+  .footer-copy {
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    letter-spacing: 2px;
+    color: rgba(255,255,255,0.2);
+  }
+  .footer-links {
+    display: flex;
+    gap: 2rem;
+  }
+  .footer-links a {
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    letter-spacing: 2px;
+    color: rgba(255,255,255,0.3);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color 0.3s;
+  }
+  .footer-links a:hover { color: var(--acid); }
+
+  /* SCROLL ANIMATIONS */
+  .reveal {
+    opacity: 0;
+    transform: translateY(50px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .reveal-left {
+    opacity: 0;
+    transform: translateX(-50px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal-left.visible { opacity: 1; transform: translateX(0); }
+  .reveal-right {
+    opacity: 0;
+    transform: translateX(50px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal-right.visible { opacity: 1; transform: translateX(0); }
+
+  /* GLITCH EFFECT */
+  @keyframes glitch {
+    0% { clip-path: inset(80% 0 0 0); transform: translate(-4px,0); }
+    20% { clip-path: inset(10% 0 80% 0); transform: translate(4px,0); }
+    40% { clip-path: inset(50% 0 30% 0); transform: translate(-4px,0); }
+    60% { clip-path: inset(30% 0 50% 0); transform: translate(4px,0); }
+    80% { clip-path: inset(0 0 90% 0); transform: translate(-4px,0); }
+    100% { clip-path: inset(0 0 0 0); transform: translate(0,0); }
+  }
+  .glitch { position: relative; }
+  .glitch::before, .glitch::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    font-family: var(--display);
+  }
+  .glitch::before {
+    color: var(--hot);
+    animation: glitch 4s infinite 0s;
+    opacity: 0.6;
+  }
+  .glitch::after {
+    color: var(--acid2);
+    animation: glitch 4s infinite 0.1s reverse;
+    opacity: 0.6;
+  }
+
+  /* PARTICLES */
+  #particles-canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* LOADING */
+  #loader {
+    position: fixed;
+    inset: 0;
+    background: var(--void);
+    z-index: 9000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.8s, visibility 0.8s;
+  }
+  #loader.hidden { opacity: 0; visibility: hidden; }
+  .loader-text {
+    font-family: var(--display);
+    font-size: 4rem;
+    letter-spacing: 8px;
+    color: var(--acid);
+    animation: loaderPulse 0.8s ease-in-out infinite alternate;
+  }
+  @keyframes loaderPulse {
+    from { opacity: 0.3; transform: scale(0.98); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .loader-bar {
+    position: absolute;
+    bottom: 0; left: 0;
+    height: 2px;
+    background: var(--acid);
+    width: 0;
+    animation: loadBar 1.5s ease-out forwards;
+  }
+  @keyframes loadBar {
+    to { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="loader-text">LOADING</div>
+  <div class="loader-bar"></div>
+</div>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<canvas id="particles-canvas"></canvas>
+
+<nav>
+  <div class="nav-logo">AUTOMATE.SOLO</div>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#work">Work</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#stack">Stack</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">Hire Me</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-orb1"></div>
+  <div class="hero-orb2"></div>
+
+  <div class="hero-tag">Automation Architect — Available Now</div>
+  <h1 class="hero-headline">
+    <span>I BUILD</span>
+    <span class="line2" data-text="ROBOTS">ROBOTS</span>
+    <span>FOR <span class="accent">HUMANS</span></span>
+  </h1>
+  <p class="hero-sub">
+    Solo operator. Full-stack automation specialist. I eliminate repetitive work through intelligent systems — make-com, n8n, AI agents, custom pipelines.
+  </p>
+
+  <div class="hero-scroll">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+
+  <div class="hero-counter">
+    <div class="counter-item">
+      <div class="counter-num" data-target="142">0</div>
+      <div class="counter-label">Automations Built</div>
+    </div>
+    <div class="counter-item">
+      <div class="counter-num" data-target="38">0</div>
+      <div class="counter-label">Clients Served</div>
+    </div>
+    <div class="counter-item">
+      <div class="counter-num" data-target="99">0</div>
+      <div class="counter-label">% Satisfaction</div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track">
+    <div class="marquee-item"><span class="marquee-dot"></span> MAKE.COM</div>
+    <div class="marquee-item"><span class="marquee-dot"></span> N8N</div>
+    <div class="marquee-item"><span class="marquee-dot"></span> ZAPIER</div>
+    <div class="marquee-item"><span class="marquee-dot"></span> OPENAI</div>
+    <div class="marquee-item"><span class="marquee-dot"></span> AIRTABLE</div>
+    <div class="marquee-item"><span class="marquee-dot"></span> WEBHOOKS</div>
+    <div class="marquee-item"><span class="marquee-dot"></span> LANGCHAIN</div>
+    <div class="marquee-item"><span class="marquee-dot"></span> NOTION API</div>
+    <div class="marquee-item"><span class="marquee-dot"></span> SLACK BOTS</div>
+    <div class="marquee-item"><span class="marquee-dot"></span> GOOGLE SHEETS</div>
+    <!-- Duplicate for seamless loop -->
+    <div class="marquee-item"><span class="marquee-dot"></span> MAKE.COM</div>
+    <div class="marquee-item"><span class="marquee-dot"></span> N8N</div>
+    <div class="marquee-item"><span class="marquee-dot"></span> ZAPIER</div>
+    <div class="marquee-item"><span class="marquee-dot"></span> OPENAI</div>
+    <div class="marquee-item"><span class="marquee-dot"></span> AIRTABLE</div>
+    <div class="marquee-item"><span class="marquee-dot"></span> WEBHOOKS</div>
+    <div class="marquee-item"><span class="marquee-dot"></span> LANGCHAIN</div>
+    <div class="marquee-item"><span class="marquee-dot"></span> NOTION API</div>
+    <div class="marquee-item"><span class="marquee-dot"></span> SLACK BOTS</div>
+    <div class="marquee-item"><span class="marquee-dot"></span> GOOGLE SHEETS</div>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="services-header reveal">
+    <div>
+      <div class="section-label">What I build</div>
+      <h2 class="services-title">AUTOMATION<br>SYSTEMS</h2>
+    </div>
+    <p class="services-desc">
+      From simple triggers to complex multi-step AI pipelines. Every workflow custom-built for your exact needs.
+    </p>
+  </div>
+  <div class="services-grid">
+    <div class="service-card reveal">
+      <div class="service-num">01 —</div>
+      <span class="service-icon">⚡</span>
+      <h3 class="service-name">WORKFLOW AUTOMATION</h3>
+      <p class="service-desc">Connect any tools in your stack. Trigger-action pipelines that run 24/7 without your intervention.</p>
+      <div class="service-tags">
+        <span class="tag">Make.com</span>
+        <span class="tag">n8n</span>
+        <span class="tag">Zapier</span>
+      </div>
+    </div>
+    <div class="service-card reveal" style="transition-delay:0.1s">
+      <div class="service-num">02 —</div>
+      <span class="service-icon">🤖</span>
+      <h3 class="service-name">AI AGENTS</h3>
+      <p class="service-desc">Custom GPT-powered agents that reason, decide, and act autonomously across your business operations.</p>
+      <div class="service-tags">
+        <span class="tag">OpenAI</span>
+        <span class="tag">Claude API</span>
+        <span class="tag">LangChain</span>
+      </div>
+    </div>
+    <div class="service-card reveal" style="transition-delay:0.2s">
+      <div class="service-num">03 —</div>
+      <span class="service-icon">🕸️</span>
+      <h3 class="service-name">DATA PIPELINES</h3>
+      <p class="service-desc">Scrape, transform, enrich and sync data between systems. Clean data where you need it, when you need it.</p>
+      <div class="service-tags">
+        <span class="tag">Airtable</span>
+        <span class="tag">Sheets</span>
+        <span class="tag">Postgres</span>
+      </div>
+    </div>
+    <div class="service-card reveal" style="transition-delay:0.3s">
+      <div class="service-num">04 —</div>
+      <span class="service-icon">📬</span>
+      <h3 class="service-name">OUTREACH SYSTEMS</h3>
+      <p class="service-desc">Personalized at scale. AI-written emails, automated follow-ups, CRM updates — all hands-free.</p>
+      <div class="service-tags">
+        <span class="tag">Gmail API</span>
+        <span class="tag">HubSpot</span>
+        <span class="tag">Apollo</span>
+      </div>
+    </div>
+    <div class="service-card reveal" style="transition-delay:0.4s">
+      <div class="service-num">05 —</div>
+      <span class="service-icon">🔔</span>
+      <h3 class="service-name">SLACK & DISCORD BOTS</h3>
+      <p class="service-desc">Internal automation living inside your team chat. Approvals, reports, alerts, commands — all native.</p>
+      <div class="service-tags">
+        <span class="tag">Slack API</span>
+        <span class="tag">Discord.js</span>
+      </div>
+    </div>
+    <div class="service-card reveal" style="transition-delay:0.5s">
+      <div class="service-num">06 —</div>
+      <span class="service-icon">🧠</span>
+      <h3 class="service-name">CUSTOM AI TOOLS</h3>
+      <p class="service-desc">Bespoke AI interfaces, internal tools, and dashboards. Built on your data, tuned for your team.</p>
+      <div class="service-tags">
+        <span class="tag">RAG</span>
+        <span class="tag">Vector DBs</span>
+        <span class="tag">Fine-tuning</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process">
+  <div class="section-label reveal">How it works</div>
+  <h2 class="process-title reveal">THE<br>PROCESS</h2>
+  <div class="process-steps">
+    <div class="process-step reveal">
+      <div class="step-num">01</div>
+      <h3 class="step-name">DISCOVERY CALL</h3>
+      <p class="step-desc">We map your current workflows, identify bottlenecks, and define what success looks like. Usually 30–60 minutes, no fluff.</p>
+    </div>
+    <div class="process-step reveal" style="transition-delay:0.1s">
+      <div class="step-num">02</div>
+      <h3 class="step-name">SCOPE + QUOTE</h3>
+      <p class="step-desc">You get a detailed breakdown of what I'll build, the tools involved, estimated hours, and a fixed price. No surprises.</p>
+    </div>
+    <div class="process-step reveal" style="transition-delay:0.2s">
+      <div class="step-num">03</div>
+      <h3 class="step-name">BUILD SPRINT</h3>
+      <p class="step-desc">I build in focused sprints with daily updates. You see progress as it happens, not after weeks of radio silence.</p>
+    </div>
+    <div class="process-step reveal" style="transition-delay:0.3s">
+      <div class="step-num">04</div>
+      <h3 class="step-name">HANDOFF + DOCS</h3>
+      <p class="step-desc">Full documentation, video walkthroughs, and a 30-day support window. You own everything — no lock-in.</p>
+    </div>
+  </div>
+</section>
+
+<!-- WORK -->
+<section id="work">
+  <div class="work-header reveal">
+    <div>
+      <div class="section-label">Case Studies</div>
+      <h2 class="work-title">SELECTED<br>WORK</h2>
+    </div>
+    <a href="#" class="work-view-all">View All →</a>
+  </div>
+  <div class="projects-list">
+    <a href="#" class="project-item reveal">
+      <span class="proj-num">01</span>
+      <span class="proj-name">LEADFLOW AI</span>
+      <span class="proj-type">CRM Automation</span>
+      <span class="proj-arrow">↗</span>
+    </a>
+    <a href="#" class="project-item reveal" style="transition-delay:0.1s">
+      <span class="proj-num">02</span>
+      <span class="proj-name">INVOICE ZERO</span>
+      <span class="proj-type">Finance Pipeline</span>
+      <span class="proj-arrow">↗</span>
+    </a>
+    <a href="#" class="project-item reveal" style="transition-delay:0.2s">
+      <span class="proj-num">03</span>
+      <span class="proj-name">CONTENT ENGINE</span>
+      <span class="proj-type">AI Content System</span>
+      <span class="proj-arrow">↗</span>
+    </a>
+    <a href="#" class="project-item reveal" style="transition-delay:0.3s">
+      <span class="proj-num">04</span>
+      <span class="proj-name">SUPPORT MIND</span>
+      <span class="proj-type">AI Support Agent</span>
+      <span class="proj-arrow">↗</span>
+    </a>
+    <a href="#" class="project-item reveal" style="transition-delay:0.4s">
+      <span class="proj-num">05</span>
+      <span class="proj-name">DATA HARVEST</span>
+      <span class="proj-type">Scraping Pipeline</span>
+      <span class="proj-arrow">↗</span>
+    </a>
+  </div>
+</section>
+
+<!-- TECH STACK -->
+<section id="stack">
+  <div class="section-label reveal">My toolkit</div>
+  <h2 class="stack-title reveal">TECH<br>STACK</h2>
+  <div class="stack-grid">
+    <div class="stack-item reveal">
+      <span class="stack-emoji">⚙️</span>
+      <h4 class="stack-name">MAKE.COM</h4>
+      <span class="stack-cat">Automation</span>
+    </div>
+    <div class="stack-item reveal" style="transition-delay:.05s">
+      <span class="stack-emoji">🔁</span>
+      <h4 class="stack-name">N8N</h4>
+      <span class="stack-cat">Automation</span>
+    </div>
+    <div class="stack-item reveal" style="transition-delay:.1s">
+      <span class="stack-emoji">🧠</span>
+      <h4 class="stack-name">OPENAI</h4>
+      <span class="stack-cat">AI / LLM</span>
+    </div>
+    <div class="stack-item reveal" style="transition-delay:.15s">
+      <span class="stack-emoji">🤖</span>
+      <h4 class="stack-name">CLAUDE</h4>
+      <span class="stack-cat">AI / LLM</span>
+    </div>
+    <div class="stack-item reveal" style="transition-delay:.2s">
+      <span class="stack-emoji">📊</span>
+      <h4 class="stack-name">AIRTABLE</h4>
+      <span class="stack-cat">Database</span>
+    </div>
+    <div class="stack-item reveal" style="transition-delay:.25s">
+      <span class="stack-emoji">📝</span>
+      <h4 class="stack-name">NOTION</h4>
+      <span class="stack-cat">Operations</span>
+    </div>
+    <div class="stack-item reveal" style="transition-delay:.3s">
+      <span class="stack-emoji">🔗</span>
+      <h4 class="stack-name">WEBHOOKS</h4>
+      <span class="stack-cat">Integration</span>
+    </div>
+    <div class="stack-item reveal" style="transition-delay:.35s">
+      <span class="stack-emoji">🐍</span>
+      <h4 class="stack-name">PYTHON</h4>
+      <span class="stack-cat">Scripting</span>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="section-label reveal">Social proof</div>
+  <h2 class="testimonials-title reveal">WHAT CLIENTS<br>SAY</h2>
+  <div class="testimonials-grid">
+    <div class="testimonial reveal">
+      <p class="testimonial-quote">"Saved us 40+ hours a month within the first week. The lead qualification system he built runs completely hands-free. Worth every penny — and then some."</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">SA</div>
+        <div>
+          <div class="author-name">SARAH ALDRIDGE</div>
+          <div class="author-role">Head of Growth, Fynlo</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial reveal" style="transition-delay:.1s">
+      <p class="testimonial-quote">"We went from manually processing 200+ invoices a week to zero. The whole pipeline is automated, and he documented everything so our team actually understands it."</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">MK</div>
+        <div>
+          <div class="author-name">MARCUS KIELER</div>
+          <div class="author-role">CFO, Trendhaus GmbH</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial reveal" style="transition-delay:.2s">
+      <p class="testimonial-quote">"Our Slack bot is unreal. It handles scheduling, summaries, task routing — things we used to have to manually coordinate across five different apps."</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">JP</div>
+        <div>
+          <div class="author-name">JESS PATEL</div>
+          <div class="author-role">Ops Lead, Moonshift</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial reveal" style="transition-delay:.3s">
+      <p class="testimonial-quote">"The AI agent he built for content research cut our production time in half. It does research, outlines, first drafts — all automatically triggered from a Notion form."</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">RC</div>
+        <div>
+          <div class="author-name">RAFAEL COSTA</div>
+          <div class="author-role">Content Director, Luminos</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-bg"></div>
+  <div class="section-label reveal" style="justify-content:center">Ready to automate?</div>
+  <h2 class="contact-title reveal">
+    LET'S<br><span class="outline">BUILD</span><br>TOGETHER
+  </h2>
+  <p class="contact-sub reveal">Drop me a message. I respond within 24 hours — no sales team, just me.</p>
+  <a href="mailto:hello@automate.solo" class="contact-btn reveal">
+    <span>Start a Project</span>
+    <span>→</span>
+  </a>
+  <p class="contact-email reveal">hello@automate.solo</p>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">AUTOMATE.SOLO</div>
+  <div class="footer-copy">© 2025 — All automations running</div>
+  <div class="footer-links">
+    <a href="#">Twitter</a>
+    <a href="#">LinkedIn</a>
+    <a href="#">GitHub</a>
+  </div>
+</footer>
+
+<script>
+// LOADER
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hidden');
+  }, 1800);
+});
+
+// CURSOR
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let cx = 0, cy = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  cx = e.clientX; cy = e.clientY;
+  cursor.style.left = cx + 'px';
+  cursor.style.top = cy + 'px';
+});
+
+function animateRing() {
+  rx += (cx - rx) * 0.12;
+  ry += (cy - ry) * 0.12;
+  ring.style.left = rx + 'px';
+  ring.style.top = ry + 'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+
+document.querySelectorAll('a, button, .service-card, .stack-item').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.width = '24px';
+    cursor.style.height = '24px';
+    ring.style.width = '60px';
+    ring.style.height = '60px';
+    ring.style.opacity = '0.3';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.width = '12px';
+    cursor.style.height = '12px';
+    ring.style.width = '40px';
+    ring.style.height = '40px';
+    ring.style.opacity = '0.5';
+  });
+});
+
+// PARTICLES
+const canvas = document.getElementById('particles-canvas');
+const ctx = canvas.getContext('2d');
+let W = canvas.width = window.innerWidth;
+let H = canvas.height = window.innerHeight;
+window.addEventListener('resize', () => {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+});
+
+const particles = Array.from({length: 60}, () => ({
+  x: Math.random() * W,
+  y: Math.random() * H,
+  r: Math.random() * 1.5 + 0.3,
+  vx: (Math.random() - 0.5) * 0.3,
+  vy: (Math.random() - 0.5) * 0.3,
+  opacity: Math.random() * 0.4 + 0.1
+}));
+
+function drawParticles() {
+  ctx.clearRect(0, 0, W, H);
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0) p.x = W;
+    if (p.x > W) p.x = 0;
+    if (p.y < 0) p.y = H;
+    if (p.y > H) p.y = 0;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(202, 255, 0, ${p.opacity})`;
+    ctx.fill();
+  });
+  // Draw connections
+  particles.forEach((a, i) => {
+    particles.slice(i + 1).forEach(b => {
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d < 120) {
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.strokeStyle = `rgba(202, 255, 0, ${0.06 * (1 - d / 120)})`;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+      }
+    });
+  });
+  requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+// SCROLL REVEAL
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach(el => observer.observe(el));
+
+// COUNTER ANIMATION
+const counterObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const target = parseInt(e.target.dataset.target);
+      let current = 0;
+      const step = target / 60;
+      const update = () => {
+        current = Math.min(current + step, target);
+        e.target.textContent = Math.floor(current) + (e.target.dataset.target === '99' ? '%' : '+');
+        if (current < target) requestAnimationFrame(update);
+      };
+      update();
+      counterObserver.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.5 });
+
+document.querySelectorAll('[data-target]').forEach(el => counterObserver.observe(el));
+
+// PARALLAX on hero
+document.addEventListener('scroll', () => {
+  const scrollY = window.scrollY;
+  const headline = document.querySelector('.hero-headline');
+  if (headline) {
+    headline.style.transform = `translateY(${scrollY * 0.3}px)`;
+    headline.style.opacity = 1 - scrollY / 600;
+  }
+});
+
+// NAV scroll
+window.addEventListener('scroll', () => {
+  const nav = document.querySelector('nav');
+  if (window.scrollY > 50) {
+    nav.style.borderBottomColor = 'rgba(202,255,0,0.15)';
+  } else {
+    nav.style.borderBottomColor = 'rgba(202,255,0,0.1)';
+  }
+});
+</script>
+</body>
+</html>
